@@ -5,6 +5,7 @@ Collection of Bash scripts for Linux to install, update, and uninstall desktop a
 Includes:
 
 - `dbeaver-linux-autoupdater.sh`: installs/configures DBeaver update-on-launch flow.
+- `drawio-linux-autoupdater.sh`: installs/configures Draw.io Desktop auto-updater flow.
 - `jaspersoft-studio-local-installer.sh`: installs or updates Jaspersoft Studio from a local archive.
 
 ## Quick Start
@@ -14,7 +15,7 @@ Clone and make scripts executable:
 ```bash
 git clone <your-repo-url>
 cd Apps-Installers-Scripts
-chmod +x dbeaver-linux-autoupdater.sh jaspersoft-studio-local-installer.sh
+chmod +x dbeaver-linux-autoupdater.sh drawio-linux-autoupdater.sh jaspersoft-studio-local-installer.sh
 ```
 
 ## Usage
@@ -31,6 +32,20 @@ Uninstall setup:
 
 ```bash
 ./dbeaver-linux-autoupdater.sh --uninstall
+```
+
+### Draw.io Desktop
+
+Install/setup:
+
+```bash
+./drawio-linux-autoupdater.sh
+```
+
+Uninstall setup:
+
+```bash
+./drawio-linux-autoupdater.sh --uninstall
 ```
 
 ### Jaspersoft Studio
@@ -87,6 +102,7 @@ Show help:
 
 - Linux only.
 - Some operations require `sudo`.
+- The DBeaver and Draw.io Desktop scripts install a local auto-updater helper that checks the latest release on GitHub.
 - The Jaspersoft script does not download binaries; you must provide the installer archive.
 
 ## License
