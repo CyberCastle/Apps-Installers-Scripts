@@ -138,7 +138,33 @@ log_error()   { echo -e "${RED}[ERROR]${NC} $1"; }
 log_warning() { echo -e "${YELLOW}[WARNING]${NC} $1"; }
 
 GITHUB_API="https://api.github.com/repos/jgraph/drawio-desktop/releases/latest"
-APP_CMD="drawio"
+
+resolve_app_cmd() {
+    for candidate in drawio draw.io app.diagrams.net diagrams.net /opt/drawio/drawio /opt/draw.io/drawio; do
+        if [[ "$candidate" == */* ]]; then
+            if [ -x "$candidate" ]; then
+                printf '%s' "$candidate"
+                return 0
+            fi
+        elif command -v "$candidate" &>/dev/null; then
+            printf '%s' "$candidate"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+APP_CMD="$(resolve_app_cmd || true)"
+
+start_drawio() {
+    if [ -n "$APP_CMD" ]; then
+        exec "$APP_CMD"
+    fi
+
+    log_error "Could not find a Draw.io Desktop executable in PATH."
+    exit 1
+}
 
 normalize_version() {
     printf '%s' "$1" | sed 's/^v//; s/^0://; s/-.*$//'
@@ -200,7 +226,7 @@ if [ -z "$REMOTE_VERSION" ]; then
     log_error "Could not get the latest version. Check your internet connection."
     log_warning "Starting draw.io Desktop without updating..."
     notify-send "draw.io Desktop" "⚠️ Could not check for updates" --icon=drawio 2>/dev/null || true
-    exec "$APP_CMD"
+    start_drawio
 fi
 
 log_info "Latest available version: $REMOTE_VERSION"
@@ -209,7 +235,7 @@ REMOTE_CLEAN=$(normalize_version "$REMOTE_VERSION")
 if [ -n "$INSTALLED" ] && [ "$INSTALLED" = "$REMOTE_CLEAN" ]; then
     log_info "draw.io Desktop is already up to date ($INSTALLED). Starting..."
     notify-send "draw.io Desktop" "✅ Already up to date ($INSTALLED)" --icon=drawio 2>/dev/null || true
-    exec "$APP_CMD"
+    start_drawio
 fi
 
 echo ""
@@ -223,7 +249,7 @@ read -r -p "$(echo -e "${BLUE}[?]${NC} Do you want to update now? [Y/n] ")" UPDA
 
 if [[ "$UPDATE_ANSWER" == "n" || "$UPDATE_ANSWER" == "N" ]]; then
     log_info "Update postponed. Starting draw.io Desktop..."
-    exec "$APP_CMD"
+    start_drawio
 fi
 
 if [ "$PKG_MGR" = "rpm" ]; then
@@ -296,7 +322,7 @@ fi
 rm -rf "$TMP_DIR"
 
 log_info "Starting draw.io Desktop..."
-exec "$APP_CMD"
+start_drawio
 SCRIPT_INNER
 
 ok "drawio-update script created."
